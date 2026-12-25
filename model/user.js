@@ -2,6 +2,9 @@ const mongoose=require('mongoose')
 const bcrypt=require('bcrypt')
 const path=require('path')
 require('dotenv').config({ path: path.join(__dirname, '..', '.env') })
+if (!process.env.MONGODB_URI) {
+  throw new Error('MONGODB_URI is not configured')
+}
 const response= mongoose.connect(process.env.MONGODB_URI)
  response.then(()=>{
      console.log('SERVER RUNNING ON MONGODB ATLAS')
@@ -56,7 +59,16 @@ userSchema.statics.login=async function(email,password){
       throw new Error('Invalid email or password');
    }
 
-   const isMatch=await bcrypt.compare(password,foundUser.password)
+   if (!foundUser.password) {
+      throw new Error('Invalid email or password');
+   }
+
+   let isMatch=false
+   try {
+      isMatch=await bcrypt.compare(password,foundUser.password)
+   } catch (error) {
+      throw new Error('Invalid email or password');
+   }
    if (!isMatch) {
       throw new Error('Invalid email or password');
    }

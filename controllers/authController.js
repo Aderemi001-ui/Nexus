@@ -54,7 +54,7 @@ module.exports.login_post=async(req,res)=>{
     if (err.message === 'Invalid email or password') {
       return res.status(401).render('login', { error: err.message });
     }
-    console.error('Login error:', err);
+    console.error('Login error:', err && err.stack ? err.stack : err);
     res.status(500).render('login', { error: 'Something went wrong' });
   }
 }
