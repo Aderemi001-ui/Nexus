@@ -11,6 +11,9 @@
       <main class="form-signin w-100 m-auto justify-content-center" > 
         <form id="signin" action='/'  method="POST" > 
             <h1 class="h3 mb-3 fw-normal">Please sign in</h1>
+            <% if (typeof error !== 'undefined' && error) { %>
+              <div class="alert alert-danger mx-5" role="alert"><%= error %></div>
+            <% } %>
              <div class="form-floating mx-5" >
                  <input type="email" class="form-control "  required  id="floatingInput" name="email" placeholder="name@example.com">
                  <label for="floatingInput" class="floatingInput">Email address</label> 

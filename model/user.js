@@ -1,6 +1,7 @@
 const mongoose=require('mongoose')
 const bcrypt=require('bcrypt')
- require('dotenv').config()
+const path=require('path')
+require('dotenv').config({ path: path.join(__dirname, '..', '.env') })
 const response= mongoose.connect(process.env.MONGODB_URI)
  response.then(()=>{
      console.log('SERVER RUNNING ON MONGODB ATLAS')
@@ -51,16 +52,16 @@ category:String
 userSchema.statics.login=async function(email,password){
    const foundUser =await this.findOne({ email: email });
 
-    if (!foundUser) {   // ← note: plaintext comparison (bad!)
-      return res.render('login', { error: 'Invalid email or password' });
-    }else{
-      const isMatch=await bcrypt.compare(password,foundUser.password)
-    if(isMatch){  
- return foundUser
-   
-    }
-    return  { error: 'Invalid email or password' };
-    }
+   if (!foundUser) {
+      throw new Error('Invalid email or password');
+   }
+
+   const isMatch=await bcrypt.compare(password,foundUser.password)
+   if (!isMatch) {
+      throw new Error('Invalid email or password');
+   }
+
+   return foundUser;
 }
 
 

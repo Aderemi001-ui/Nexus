@@ -46,14 +46,15 @@ module.exports.login_post=async(req,res)=>{
      const { email, password } = req.body;
 
   try {
-    console.log('User successfully logged in');
   const user=await User.login(email,password)
-  const foundUser =await User.findOne({ email: email });
-  const token=createToken(foundUser._id)
+  const token=createToken(user._id)
   res.cookie('jwt',token,{maxAge:maxAge*1000})
-   res.redirect(`/user/${foundUser._id}/home`);
+   res.redirect(`/user/${user._id}/home`);
   } catch (err) {
+    if (err.message === 'Invalid email or password') {
+      return res.status(401).render('login', { error: err.message });
+    }
     console.error('Login error:', err);
-    res.render('login', { error: 'Something went wrong' });
+    res.status(500).render('login', { error: 'Something went wrong' });
   }
 }
