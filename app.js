@@ -298,8 +298,12 @@ const FirstName=req.params.FName
 
 })
 
-const PORT=process.env.PORT || 3000
-app.listen(PORT,()=>{
-    console.log(`SERVER IS RUNNING ON PORT ${PORT}!!`)
-})
+if (require.main === module) {
+    const PORT=process.env.PORT || 3000
+    app.listen(PORT,()=>{
+        console.log(`SERVER IS RUNNING ON PORT ${PORT}!!`)
+    })
+}
+
+module.exports=app
   
